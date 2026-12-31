@@ -32,27 +32,10 @@ export function compact(n) {
   }
   return String(n);
 }
-export function prettyModel(m) {
-  let x = m.split('/').at(-1).replace(/\s*\((?:X?High|Medium|Low)\)$/i, '');
-  let c;
-  if ((c = x.match(/^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$/))) return `${c[1][0].toUpperCase()}${c[1].slice(1)} ${c[2]}${c[3] ? '.' + c[3] : ''}`;
-  if ((c = x.match(/^gpt-([\d.]+)(?:-(.+))?$/))) return `GPT-${c[1]}${c[2] ? ' ' + c[2][0].toUpperCase() + c[2].slice(1) : ''}`;
-  if ((c = x.match(/^deepseek-v([\d.]+)-([a-z]+)/i))) return `DeepSeek V${c[1]} ${c[2][0].toUpperCase()}${c[2].slice(1)}`;
-  if ((c = x.match(/^grok-([\d.]+)/))) return `Grok ${c[1]}`;
-  if ((c = x.match(/^(kimi|glm|minimax|step)-(.+)$/))) return `${{ kimi: 'Kimi', glm: 'GLM', minimax: 'MiniMax', step: 'Step' }[c[1]]} ${c[2].replace(/(^|-)([a-z])/g, (_, a, b) => (a ? ' ' : '') + b.toUpperCase())}`;
-  return x;
-}
-
 export function summarize(usage) {
-  const tracks = TRACKS.filter((t) => usage[t.id]?.total > 0).map((t) => ({ ...t, ...usage[t.id], model: prettyModel(usage[t.id].model) }))
-    .sort((a, b) => b.total - a.total);
-  const byDay = {};
-  for (const t of tracks) for (const [d, v] of Object.entries(t.days)) if (v > 0) byDay[d] = (byDay[d] ?? 0) + v;
-  const days = Object.keys(byDay).sort();
-  let streak = 0, run = 0;
-  days.forEach((d, i) => { run = i && Math.round((toDate(d) - toDate(days[i - 1])) / DAY) === 1 ? run + 1 : 1; streak = Math.max(streak, run); });
-  const add = (k) => tracks.reduce((s, t) => s + t[k], 0);
-  return { tracks, first: days[0], last: days.at(-1), total: add('total'), active: days.length, streak, peak: Math.max(...Object.values(byDay)), cacheShare: add('cacheRead') / add('logged') };
+  const tracks = TRACKS.filter((t) => usage[t.id]?.total > 0).map((t) => ({ ...t, ...usage[t.id] })).sort((a, b) => b.total - a.total);
+  const days = tracks.flatMap((t) => Object.keys(t.days).filter((d) => t.days[d] > 0)).sort();
+  return { tracks, first: days[0], last: days.at(-1), total: tracks.reduce((s, t) => s + t.total, 0) };
 }
 
 const width = (s, size, font) => [...s].reduce((a, c) => a + (GLYPHS[font].glyphs[c]?.[0] ?? 0), 0) * size / 1000;
