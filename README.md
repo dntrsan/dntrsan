@@ -2,7 +2,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/tokens-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/tokens-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/tokens-wide-dark.svg">
-  <img src="assets/tokens-wide-light.svg" width="100%" alt="8,818,228,784 tokens through AI coding agents since 2026-05-04: Claude Code 4.23B, Codex 4.20B, Antigravity 223M, DeepSeek Harness 156M, opencode 10.9M, Grok 641K">
+  <img src="assets/tokens-wide-light.svg" width="100%" alt="8,819,552,390 tokens through AI coding agents since 2026-05-04: Claude Code 4.23B, Codex 4.20B, Antigravity 223M, DeepSeek Harness 156M, opencode 10.9M, Grok 641K">
 </picture>
 
 ### 作ったもの
